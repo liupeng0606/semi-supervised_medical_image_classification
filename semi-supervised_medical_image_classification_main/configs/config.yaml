@@ -1,0 +1,87 @@
+﻿# 模型配置
+model:
+  backbone: "vgg16"
+  pretrained: true
+  num_classes: 8
+
+# 数据集配置
+dataset:
+  root_dir: "/Users/liupeng/Desktop/kva_split_1"
+  train_dir: "train"
+  dev_dir: "dev"
+  test_dir: "test"
+  img_size: 224
+  batch_size: 32  # 小批量以适应CPU训练
+  labeled_ratio: 0.1  # 有标签数据的比例
+
+# 训练配置
+training:
+  method: "mean_teacher"  # 可选: mean_teacher, mixmatch, fixmatch, vat
+  epochs: 200
+  lr: 0.001
+  weight_decay: 0.0005
+  momentum: 0.9
+  device: "cuda"  # 可选: cuda, cpu
+  log_interval: 100
+  gradient_accumulation_steps: 4  # 梯度累积步数，相当于有效batch size = batch_size * gradient_accumulation_steps
+  use_gradient_checkpoint: true  # 是否使用梯度检查点技术减少内存使用
+  checkpoint_chunks: 2  # 梯度检查点的分块数量
+
+# Mean Teacher 特定配置
+mean_teacher:
+  alpha: 0.999  # 教师模型参数更新的指数移动平均系数
+
+# MixMatch 特定配置
+mixmatch:
+  T: 0.5  # 温度参数，用于Sharpen函数
+  K: 2  # 每个无标签样本的增强次数
+  alpha: 0.75  # Beta分布参数
+  lambda_u: 100  # 无标签损失权重
+
+# FixMatch 特定配置
+fixmatch:
+  threshold: 0.95  # 置信度阈值
+  lambda_u: 1.0  # 无标签损失权重
+  T: 1.0  # 温度参数
+
+# VAT 特定配置
+vat:
+  xi: 0.000001  # 扰动参数
+  epsilon: 1.0  # 扰动大小
+  ip: 1  # 幂迭代次数
+  lambda_u: 0.1  # 无标签损失权重
+
+# Batch Nuclear-norm Maximization方法的配置
+batch_nuclear_norm:
+  # VAT_NUC相关参数
+  xi: 000001
+  epsilon: 1.0
+  ip: 1
+  lambda_u: 1.0
+
+global_latent_mixing:
+  latent_dim: 4096      # 潜在空间维度
+  lambda_latent: 1.0    # 潜在混合损失权重
+  temperature: 0.1      # 温度参数
+  mix_prob: 0.5         # 执行混合的概率
+  alpha: 0.75           # Beta分布参数，用于特征归一化
+
+deep_virtual_adversarial_self_training:
+  latent_dim: 128
+  lambda_adv: 0.1
+  lambda_cons: 0.5
+  xi: 000001
+  eps: 1.0
+  ip: 1
+  threshold: 0.95
+  alpha: 0.99
+  
+# Pseudo-Label伪标签方法配置
+pseudo_label:
+  temperature: 1.0        # 温度参数，用于软化预测概率
+  threshold: 0.9          # 置信度阈值，只有预测概率超过该阈值才使用伪标签
+  lambda_u: 1.0           # 无标签损失权重
+
+
+supervised:
+  pass

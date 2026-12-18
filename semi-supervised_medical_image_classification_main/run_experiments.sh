@@ -1,0 +1,1 @@
+python run_multiple_experiments.py --dataset_root data_path --labeled_count 1280 --seeds "1,2,3,4,5"
